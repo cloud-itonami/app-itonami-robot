@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-robot-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiRobot",
+  "ontologySha256": "f28ef6bb4d97ee0bbb3840fb7cacf888eecfcb4a1ddb631d7ec401c6e3a023b4",
+  "ontologyMetadataSha256": "cd83ce5540fb1a54e871390b8ac224e6fb9fba74ca39f28622231ee07e6d36dc",
+  "sdkTreeSha256": "a0f2e421017d9a54369f41b7398e82c8c5d16af333809af621ba7f4f0304bac8",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "5c808af7a041f21406ab3d343f5a6337ccc611dc48d41bbed24db317e218cf20"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5b6e09b4b3bee698bb92ce714b6e3b10c0ff6406c618e269c02543178db0692f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "606be063dd0508dbd758f58751a62171c06b5ac3f84ea40a8cb637b34454024b"
+    },
+    {
+      "path": "sdk/ontology/actions/activateBpmnWorkflow.ts",
+      "sha256": "638bb21dd2850377d252f25a503eb733429e137b421121660aa4fb17e6ef8397"
+    },
+    {
+      "path": "sdk/ontology/actions/commissionRobotUnit.ts",
+      "sha256": "9248f4cb8595372a60225e87df010d4e3bd9940c1863eda2f110c668cbda8d3a"
+    },
+    {
+      "path": "sdk/ontology/actions/deployMcpComponent.ts",
+      "sha256": "172c397c6f6b27996316fe4bd718c1f60c7b74df5524442d20d5635193007edc"
+    },
+    {
+      "path": "sdk/ontology/actions/pauseTelemetryStream.ts",
+      "sha256": "a00108fd923cb4773278125903fa7340f505fa00f851ce03ab259211b562c392"
+    },
+    {
+      "path": "sdk/ontology/actions/startControlSession.ts",
+      "sha256": "62795f3509f8b86b2c60b11701dedf9432b7502eab24947a71dfb2fa8b79cc26"
+    },
+    {
+      "path": "sdk/ontology/actions/validateKotobaRegistry.ts",
+      "sha256": "0e6ba06de91eecd5f9f7a7232e048b3522fadd9ebb2e9e07a4cac07aa6d7a4f2"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "357479f036a00b51931a4428fd0901c4cfcecbf7c4f3e9ddb03ed2cca1b2fdb8"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "e4c69fc19bce11fe550734e5c64a4feac26ab7e98655177a5cca0d377238d3e1"
+    },
+    {
+      "path": "sdk/ontology/objects/BpmnWorkflow.ts",
+      "sha256": "1fb586593642c69416dc9178445ecfcdc2aec42c51675708590d28b2674d02a1"
+    },
+    {
+      "path": "sdk/ontology/objects/ControlSession.ts",
+      "sha256": "7b2cd52f2e47b2d6d09b92fd62f9d355ce9d1ca69b7afac3ee01c09fec90d262"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaRegistry.ts",
+      "sha256": "57a804ccacfc66912fbfafb9f7b2c0d50d62c25fa2514ff6e7f3963a76999442"
+    },
+    {
+      "path": "sdk/ontology/objects/McpComponent.ts",
+      "sha256": "e2b9e66171ccc5df37ba73201d2c30d8d19f3081042dd39c1e95622fbc0d2303"
+    },
+    {
+      "path": "sdk/ontology/objects/RobotUnit.ts",
+      "sha256": "c7614cef2e2a605aae561f5c75dbe927814e3b4856b74164668b4e2d10d0f775"
+    },
+    {
+      "path": "sdk/ontology/objects/TelemetryStream.ts",
+      "sha256": "4678a09724b3d040a32d6d343e978dcc4862d2f35102f44183b64a302b5fb6b9"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
