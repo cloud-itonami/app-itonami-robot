@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-robot
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamirobotops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-robot")
+  (:iri-base "https://itonami.cloud/ns/itonami-robot-ops#")
+
+  (class :itonami-robot-ops/RobotUnit
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/unitModel :itonami-robot-ops/serialNumber :itonami-robot-ops/deploymentZone :itonami-robot-ops/isOperational :itonami-robot-ops/commissionedAt])
+    (:invariant "A robot unit must have isOperational set to true before any ControlSession can be started.")
+    (:meaning "Tracks the lifecycle state of a robot unit from commissioning through decommissioning."))
+
+  (class :itonami-robot-ops/ControlSession
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/operatorId :itonami-robot-ops/sessionState :itonami-robot-ops/startedAt :itonami-robot-ops/endedAt :itonami-robot-ops/durationSeconds])
+    (:invariant "endedAt must be null if sessionState is active or paused; endedAt must be non-null if sessionState is terminated.")
+    (:meaning "Defines the temporal boundaries of a control session within the BPMN workflow execution context."))
+
+  (class :itonami-robot-ops/TelemetryStream
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/streamType :itonami-robot-ops/samplingRateHz :itonami-robot-ops/lastEmittedAt :itonami-robot-ops/isStreaming :itonami-robot-ops/payloadSizeBytes])
+    (:invariant "isStreaming must be true if and only if lastEmittedAt is within the current sampling window.")
+    (:meaning "Models individual telemetry data points emitted by a robot unit at defined sampling intervals."))
+
+  (class :itonami-robot-ops/McpComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/componentName :itonami-robot-ops/kotobaVersion :itonami-robot-ops/wasmTarget :itonami-robot-ops/isDeployed :itonami-robot-ops/deployedAt])
+    (:invariant "deployedAt must be non-null if and only if isDeployed is true.")
+    (:meaning "Encapsulates the deployment lifecycle of an MCP component within the WASM runtime."))
+
+  (class :itonami-robot-ops/KotobaRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/registryKey :itonami-robot-ops/specVersion :itonami-robot-ops/testCoveragePercent :itonami-robot-ops/lastValidatedAt :itonami-robot-ops/isValidated])
+    (:invariant "isValidated must be true only if lastValidatedAt is non-null and testCoveragePercent is greater than zero.")
+    (:meaning "Ensures that Kotoba S-form registry entries maintain referential integrity with their compiled artifacts."))
+
+  (class :itonami-robot-ops/BpmnWorkflow
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-robot-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-robot-ops/entityId)
+    (:required [:itonami-robot-ops/entityId :itonami-robot-ops/workflowName :itonami-robot-ops/workflowVersion :itonami-robot-ops/taskCount :itonami-robot-ops/isActive :itonami-robot-ops/lastModifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Business Process Model and Notation workflow definition governing robot control sequences."))
+
+  (relation :itonami-robot-ops/robotUnitHasControlSession
+    (:from :itonami-robot-ops/RobotUnit)
+    (:to :itonami-robot-ops/ControlSession)
+    (:foreign-key :itonami-robot-ops/entityId))
+
+  (relation :itonami-robot-ops/robotUnitEmitsTelemetry
+    (:from :itonami-robot-ops/RobotUnit)
+    (:to :itonami-robot-ops/TelemetryStream)
+    (:foreign-key :itonami-robot-ops/entityId))
+
+  (relation :itonami-robot-ops/controlSessionExecutesWorkflow
+    (:from :itonami-robot-ops/ControlSession)
+    (:to :itonami-robot-ops/BpmnWorkflow)
+    (:foreign-key :itonami-robot-ops/entityId))
+
+  (relation :itonami-robot-ops/mcpComponentRegistersInKotoba
+    (:from :itonami-robot-ops/McpComponent)
+    (:to :itonami-robot-ops/KotobaRegistry)
+    (:foreign-key :itonami-robot-ops/entityId))
+
+  (relation :itonami-robot-ops/bpmnWorkflowDrivesRobotUnit
+    (:from :itonami-robot-ops/BpmnWorkflow)
+    (:to :itonami-robot-ops/RobotUnit)
+    (:foreign-key :itonami-robot-ops/entityId))
+
+  (action :itonami-robot-ops/commission-robot-unit
+    (:target :itonami-robot-ops/RobotUnit)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new robot unit into the ontology, setting its operational status and commissioning timestamp."))
+
+  (action :itonami-robot-ops/start-control-session
+    (:target :itonami-robot-ops/ControlSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow."))
+
+  (action :itonami-robot-ops/deploy-mcp-component
+    (:target :itonami-robot-ops/McpComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment."))
+
+  (action :itonami-robot-ops/validate-kotoba-registry
+    (:target :itonami-robot-ops/KotobaRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs validation checks on a Kotoba S-form registry entry and updates its validation status."))
+
+  (action :itonami-robot-ops/activate-bpmn-workflow
+    (:target :itonami-robot-ops/BpmnWorkflow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a BPMN workflow definition to govern robot control sequences."))
+
+  (action :itonami-robot-ops/pause-telemetry-stream
+    (:target :itonami-robot-ops/TelemetryStream)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Pauses an active telemetry stream, halting data emission from the robot unit."))
+
+)
