@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaRegistry } from './KotobaRegistry.js';
+import type { RobotUnit } from './RobotUnit.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,6 +17,7 @@ import type {
 
 export namespace McpComponent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'componentName'
     | 'createdAt'
     | 'deployedAt'
@@ -25,16 +26,24 @@ export namespace McpComponent {
     | 'executionMode'
     | 'governanceStatus'
     | 'isDeployed'
-    | 'kotobaVersion'
+    | 'kotobaModuleCount'
+    | 'ontologyVerificationState'
+    | 'packageVersion'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmTarget';
+    | 'validationDigest';
 
   export interface Links {
-    readonly registryEntries: KotobaRegistry.ObjectSet;
+    readonly deployedUnits: RobotUnit.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +95,27 @@ export namespace McpComponent {
     /**
      *   property status: active
      *
-     *   display name: 'KotobaVersion'
+     *   display name: 'KotobaModuleCount'
      */
-    readonly kotobaVersion: $PropType['string'] | undefined;
+    readonly kotobaModuleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PackageVersion'
+     */
+    readonly packageVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace McpComponent {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmTarget'
-     */
-    readonly wasmTarget: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface McpComponent extends $ObjectTypeDefinition {
     strictProps: McpComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpComponent';
-    description: 'A Model Context Protocol component deployed within the robot-mcp-component appview for WASM-based robot control.';
+    description: 'A Model Context Protocol component deployed to extend robot capabilities via WASM/Kotoba modules.';
     displayName: 'MCP Component';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface McpComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registryEntries: $ObjectMetadata.Link<KotobaRegistry, true>;
+      deployedUnits: $ObjectMetadata.Link<RobotUnit, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +236,27 @@ export interface McpComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KotobaVersion'
+       *   display name: 'KotobaModuleCount'
        */
-      kotobaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      kotobaModuleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PackageVersion'
+       */
+      packageVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface McpComponent extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmTarget'
-       */
-      wasmTarget: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.McpComponent';
     status: 'ACTIVE';

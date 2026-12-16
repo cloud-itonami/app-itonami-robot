@@ -11,29 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startControlSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    commandCount: {
+      displayName: 'CommandCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    durationSeconds: {
-      displayName: 'DurationSeconds';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endedAt: {
-      displayName: 'EndedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,14 +53,32 @@ export namespace startControlSession {
       nullable: false;
       type: 'string';
     };
-    operatorId: {
-      displayName: 'OperatorId';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    latencyMs: {
+      displayName: 'LatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    sessionState: {
-      displayName: 'SessionState';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sessionLabel: {
+      displayName: 'SessionLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,16 +104,16 @@ export namespace startControlSession {
   };
 
   /**
-   * Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow.
+   * Initiate a new control session binding an operator to a robot unit for real-time command execution.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly commandCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly durationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -103,9 +121,15 @@ export namespace startControlSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly operatorId: ActionParam.PrimitiveType<'string'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly sessionState: ActionParam.PrimitiveType<'string'>;
+    readonly latencyMs?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sessionLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +141,7 @@ export namespace startControlSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow.
+     * Initiate a new control session binding an operator to a robot unit for real-time command execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startControlSession.Params,
@@ -132,21 +156,24 @@ export namespace startControlSession {
 }
 
 /**
- * Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow.
+ * Initiate a new control session binding an operator to a robot unit for real-time command execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [commandCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [durationSeconds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [endedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} operatorId
- * @param {ActionParam.PrimitiveType<"string">} sessionState
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"double">} [latencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sessionLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace startControlSession {
 export interface startControlSession extends ActionDefinition<startControlSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startControlSession';
-    description: 'Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow.';
+    description: 'Initiate a new control session binding an operator to a robot unit for real-time command execution.';
     displayName: 'Start Control Session';
     modifiedEntities: {
       ControlSession: {

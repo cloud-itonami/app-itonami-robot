@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ControlSession } from './ControlSession.js';
-import type { TelemetryStream } from './TelemetryStream.js';
 import type { BpmnWorkflow } from './BpmnWorkflow.js';
+import type { TelemetryStream } from './TelemetryStream.js';
+import type { McpComponent } from './McpComponent.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +21,42 @@ import type {
 
 export namespace RobotUnit {
   export type PropertyKeys =
+    | 'batteryLevelPercent'
+    | 'canonicalTargetId'
     | 'commissionedAt'
     | 'createdAt'
-    | 'deploymentZone'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'firmwareVersion'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'serialNumber'
-    | 'unitModel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'unitDesignation'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bpmnWorkflow: $SingleLinkAccessor<BpmnWorkflow>;
-    readonly controlSessions: ControlSession.ObjectSet;
-    readonly telemetryStreams: TelemetryStream.ObjectSet;
+    readonly assignedWorkflows: BpmnWorkflow.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly emittedStreams: TelemetryStream.ObjectSet;
+    readonly hostUnit: $SingleLinkAccessor<McpComponent>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BatteryLevelPercent'
+     */
+    readonly batteryLevelPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,12 +69,6 @@ export namespace RobotUnit {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentZone'
-     */
-    readonly deploymentZone: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,27 +90,33 @@ export namespace RobotUnit {
     /**
      *   property status: active
      *
+     *   display name: 'FirmwareVersion'
+     */
+    readonly firmwareVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SerialNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly serialNumber: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitModel'
+     *   display name: 'UnitDesignation'
      */
-    readonly unitModel: $PropType['string'] | undefined;
+    readonly unitDesignation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +159,7 @@ export interface RobotUnit extends $ObjectTypeDefinition {
     strictProps: RobotUnit.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RobotUnit';
-    description: 'A physical or virtual robotic unit managed by the Itonami platform.';
+    description: 'A physical or simulated robotic unit managed by the Itonami platform, tracked through its commissioning lifecycle.';
     displayName: 'Robot Unit';
     icon: {
       type: 'blueprint';
@@ -150,20 +168,34 @@ export interface RobotUnit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bpmnWorkflow: $ObjectMetadata.Link<BpmnWorkflow, false>;
-      controlSessions: $ObjectMetadata.Link<ControlSession, true>;
-      telemetryStreams: $ObjectMetadata.Link<TelemetryStream, true>;
+      assignedWorkflows: $ObjectMetadata.Link<BpmnWorkflow, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      emittedStreams: $ObjectMetadata.Link<TelemetryStream, true>;
+      hostUnit: $ObjectMetadata.Link<McpComponent, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BatteryLevelPercent'
+       */
+      batteryLevelPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,12 +208,6 @@ export interface RobotUnit extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentZone'
-       */
-      deploymentZone: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +229,33 @@ export interface RobotUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FirmwareVersion'
+       */
+      firmwareVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'OntologyVerificationState'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SerialNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      serialNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitModel'
+       *   display name: 'UnitDesignation'
        */
-      unitModel: $PropertyDef<'string', 'nullable', 'single'>;
+      unitDesignation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
