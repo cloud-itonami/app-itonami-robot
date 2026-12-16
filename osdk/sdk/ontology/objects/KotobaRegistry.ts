@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { McpComponent } from './McpComponent.js';
+import type { BpmnWorkflow } from './BpmnWorkflow.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace KotobaRegistry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isValidated'
-    | 'lastValidatedAt'
-    | 'registryKey'
-    | 'specVersion'
-    | 'testCoveragePercent'
+    | 'ontologyVerificationState'
+    | 'registryDigest'
+    | 'registryName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
+    | 'validatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly mcpComponent: $SingleLinkAccessor<McpComponent>;
+    readonly governedWorkflows: BpmnWorkflow.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptCount'
+     */
+    readonly conceptCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -74,33 +89,39 @@ export namespace KotobaRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'LastValidatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryKey'
+     *   display name: 'RegistryDigest'
      */
-    readonly registryKey: $PropType['string'] | undefined;
+    readonly registryDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecVersion'
+     *   display name: 'RegistryName'
      */
-    readonly specVersion: $PropType['string'] | undefined;
+    readonly registryName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestCoveragePercent'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly testCoveragePercent: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidatedAt'
+     */
+    readonly validatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistry';
-    description: 'A registry entry mapping Kotoba S-form definitions to their compiled artifacts and test coverage.';
+    description: 'A registry of Kotoba S-form definitions used for robot control logic and validation.';
     displayName: 'Kotoba Registry';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      mcpComponent: $ObjectMetadata.Link<McpComponent, false>;
+      governedWorkflows: $ObjectMetadata.Link<BpmnWorkflow, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptCount'
+       */
+      conceptCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,33 +230,39 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastValidatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryKey'
+       *   display name: 'RegistryDigest'
        */
-      registryKey: $PropertyDef<'string', 'nullable', 'single'>;
+      registryDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecVersion'
+       *   display name: 'RegistryName'
        */
-      specVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      registryName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestCoveragePercent'
+       *   display name: 'RepositoryAnchorId'
        */
-      testCoveragePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidatedAt'
+       */
+      validatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

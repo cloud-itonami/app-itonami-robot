@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RobotUnit } from './RobotUnit.js';
 import type { BpmnWorkflow } from './BpmnWorkflow.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +17,39 @@ import type {
 
 export namespace ControlSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'commandCount'
     | 'createdAt'
-    | 'durationSeconds'
     | 'egressPermitted'
-    | 'endedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'operatorId'
-    | 'sessionState'
+    | 'isActive'
+    | 'latencyMs'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionLabel'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly executedWorkflows: BpmnWorkflow.ObjectSet;
-    readonly robotUnit: $SingleLinkAccessor<RobotUnit>;
+    readonly drivingWorkflow: $SingleLinkAccessor<BpmnWorkflow>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommandCount'
+     */
+    readonly commandCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -46,21 +59,9 @@ export namespace ControlSession {
     /**
      *   property status: active
      *
-     *   display name: 'DurationSeconds'
-     */
-    readonly durationSeconds: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndedAt'
-     */
-    readonly endedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +83,33 @@ export namespace ControlSession {
     /**
      *   property status: active
      *
-     *   display name: 'OperatorId'
+     *   display name: 'IsActive'
      */
-    readonly operatorId: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionState'
+     *   display name: 'LatencyMs'
      */
-    readonly sessionState: $PropType['string'] | undefined;
+    readonly latencyMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionLabel'
+     */
+    readonly sessionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface ControlSession extends $ObjectTypeDefinition {
     strictProps: ControlSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ControlSession';
-    description: 'An active or historical remote-control session bound to a robot unit via BPMN workflows.';
+    description: 'An active control session binding an operator to a robot unit for real-time command execution.';
     displayName: 'Control Session';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,30 @@ export interface ControlSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executedWorkflows: $ObjectMetadata.Link<BpmnWorkflow, true>;
-      robotUnit: $ObjectMetadata.Link<RobotUnit, false>;
+      drivingWorkflow: $ObjectMetadata.Link<BpmnWorkflow, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommandCount'
+       */
+      commandCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,21 +200,9 @@ export interface ControlSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DurationSeconds'
-       */
-      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndedAt'
-       */
-      endedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +224,33 @@ export interface ControlSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OperatorId'
+       *   display name: 'IsActive'
        */
-      operatorId: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionState'
+       *   display name: 'LatencyMs'
        */
-      sessionState: $PropertyDef<'string', 'nullable', 'single'>;
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionLabel'
+       */
+      sessionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-robot under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,117 +128,23 @@ export const objRobotUnit = defineObject({
   apiName: "RobotUnit",
   displayName: "Robot Unit",
   pluralDisplayName: "Robot Units",
-  description: "A physical or virtual robotic unit managed by the Itonami platform.",
+  description: "A physical or simulated robotic unit managed by the Itonami platform, tracked through its commissioning lifecycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    unitModel: str(),
-    serialNumber: str(),
-    deploymentZone: str(),
-    isOperational: bool(),
+    unitDesignation: str(),
     commissionedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objControlSession = defineObject({
-  apiName: "ControlSession",
-  displayName: "Control Session",
-  pluralDisplayName: "Control Sessions",
-  description: "An active or historical remote-control session bound to a robot unit via BPMN workflows.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    operatorId: str(),
-    sessionState: str(),
-    startedAt: ts(),
-    endedAt: ts(),
-    durationSeconds: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTelemetryStream = defineObject({
-  apiName: "TelemetryStream",
-  displayName: "Telemetry Stream",
-  pluralDisplayName: "Telemetry Streams",
-  description: "A real-time or batched telemetry data stream emitted by a robot unit.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    streamType: str(),
-    samplingRateHz: int(),
-    lastEmittedAt: ts(),
-    isStreaming: bool(),
-    payloadSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMcpComponent = defineObject({
-  apiName: "McpComponent",
-  displayName: "MCP Component",
-  pluralDisplayName: "MCP Components",
-  description: "A Model Context Protocol component deployed within the robot-mcp-component appview for WASM-based robot control.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    componentName: str(),
-    kotobaVersion: str(),
-    wasmTarget: str(),
-    isDeployed: bool(),
-    deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaRegistry = defineObject({
-  apiName: "KotobaRegistry",
-  displayName: "Kotoba Registry",
-  pluralDisplayName: "Kotoba Registrys",
-  description: "A registry entry mapping Kotoba S-form definitions to their compiled artifacts and test coverage.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    registryKey: str(),
-    specVersion: str(),
-    testCoveragePercent: dbl(),
-    lastValidatedAt: ts(),
-    isValidated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    batteryLevelPercent: dbl(),
+    firmwareVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,209 +154,307 @@ export const objBpmnWorkflow = defineObject({
   apiName: "BpmnWorkflow",
   displayName: "BPMN Workflow",
   pluralDisplayName: "BPMN Workflows",
-  description: "A Business Process Model and Notation workflow definition governing robot control sequences.",
+  description: "A BPMN-defined control workflow that orchestrates robot behaviour sequences.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     workflowName: str(),
-    workflowVersion: str(),
-    taskCount: int(),
+    activatedAt: ts(),
     isActive: bool(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRobotUnitHasControlSession = defineLink({
-  apiName: "robotUnitHasControlSession",
+export const objMcpComponent = defineObject({
+  apiName: "McpComponent",
+  displayName: "MCP Component",
+  pluralDisplayName: "MCP Components",
+  description: "A Model Context Protocol component deployed to extend robot capabilities via WASM/Kotoba modules.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    componentName: str(),
+    deployedAt: ts(),
+    isDeployed: bool(),
+    kotobaModuleCount: int(),
+    packageVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objControlSession = defineObject({
+  apiName: "ControlSession",
+  displayName: "Control Session",
+  pluralDisplayName: "Control Sessions",
+  description: "An active control session binding an operator to a robot unit for real-time command execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sessionLabel: str(),
+    startedAt: ts(),
+    isActive: bool(),
+    commandCount: int(),
+    latencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTelemetryStream = defineObject({
+  apiName: "TelemetryStream",
+  displayName: "Telemetry Stream",
+  pluralDisplayName: "Telemetry Streams",
+  description: "A real-time telemetry data stream emitted by a robot unit for monitoring and diagnostics.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    streamName: str(),
+    startedAt: ts(),
+    isPaused: bool(),
+    dataPointCount: int(),
+    samplingRateHz: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaRegistry = defineObject({
+  apiName: "KotobaRegistry",
+  displayName: "Kotoba Registry",
+  pluralDisplayName: "Kotoba Registrys",
+  description: "A registry of Kotoba S-form definitions used for robot control logic and validation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    registryName: str(),
+    validatedAt: ts(),
+    isValidated: bool(),
+    conceptCount: int(),
+    registryDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkRobotUnitBpmnWorkflow = defineLink({
+  apiName: "robotUnitBpmnWorkflow",
   one: {
     object: objRobotUnit,
     metadata: {
-      apiName: "controlSessions",
-      displayName: "controlSessions",
-      pluralDisplayName: "controlSessions",
+      apiName: "assignedWorkflows",
+      displayName: "assignedWorkflows",
+      pluralDisplayName: "assignedWorkflows",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objControlSession,
+    object: objBpmnWorkflow,
     metadata: {
-      apiName: "robotUnit",
-      displayName: "robotUnit",
-      pluralDisplayName: "robotUnit",
+      apiName: "operatingUnit",
+      displayName: "operatingUnit",
+      pluralDisplayName: "operatingUnit",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRobotUnitEmitsTelemetry = defineLink({
-  apiName: "robotUnitEmitsTelemetry",
+export const linkBpmnWorkflowControlSession = defineLink({
+  apiName: "bpmnWorkflowControlSession",
+  one: {
+    object: objBpmnWorkflow,
+    metadata: {
+      apiName: "activeSessions",
+      displayName: "activeSessions",
+      pluralDisplayName: "activeSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objControlSession,
+    metadata: {
+      apiName: "drivingWorkflow",
+      displayName: "drivingWorkflow",
+      pluralDisplayName: "drivingWorkflow",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRobotUnitTelemetryStream = defineLink({
+  apiName: "robotUnitTelemetryStream",
   one: {
     object: objRobotUnit,
     metadata: {
-      apiName: "telemetryStreams",
-      displayName: "telemetryStreams",
-      pluralDisplayName: "telemetryStreams",
+      apiName: "emittedStreams",
+      displayName: "emittedStreams",
+      pluralDisplayName: "emittedStreams",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objTelemetryStream,
     metadata: {
-      apiName: "robotUnit",
-      displayName: "robotUnit",
-      pluralDisplayName: "robotUnit",
+      apiName: "sourceUnit",
+      displayName: "sourceUnit",
+      pluralDisplayName: "sourceUnit",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkControlSessionExecutesWorkflow = defineLink({
-  apiName: "controlSessionExecutesWorkflow",
-  one: {
-    object: objControlSession,
-    metadata: {
-      apiName: "executedWorkflows",
-      displayName: "executedWorkflows",
-      pluralDisplayName: "executedWorkflows",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objBpmnWorkflow,
-    metadata: {
-      apiName: "controlSession",
-      displayName: "controlSession",
-      pluralDisplayName: "controlSession",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMcpComponentRegistersInKotoba = defineLink({
-  apiName: "mcpComponentRegistersInKotoba",
+export const linkMcpComponentRobotUnit = defineLink({
+  apiName: "mcpComponentRobotUnit",
   one: {
     object: objMcpComponent,
     metadata: {
-      apiName: "registryEntries",
-      displayName: "registryEntries",
-      pluralDisplayName: "registryEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotobaRegistry,
-    metadata: {
-      apiName: "mcpComponent",
-      displayName: "mcpComponent",
-      pluralDisplayName: "mcpComponent",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBpmnWorkflowDrivesRobotUnit = defineLink({
-  apiName: "bpmnWorkflowDrivesRobotUnit",
-  one: {
-    object: objBpmnWorkflow,
-    metadata: {
-      apiName: "drivenRobotUnits",
-      displayName: "drivenRobotUnits",
-      pluralDisplayName: "drivenRobotUnits",
+      apiName: "deployedUnits",
+      displayName: "deployedUnits",
+      pluralDisplayName: "deployedUnits",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRobotUnit,
     metadata: {
-      apiName: "bpmnWorkflow",
-      displayName: "bpmnWorkflow",
-      pluralDisplayName: "bpmnWorkflow",
+      apiName: "hostUnit",
+      displayName: "hostUnit",
+      pluralDisplayName: "hostUnit",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkKotobaRegistryBpmnWorkflow = defineLink({
+  apiName: "kotobaRegistryBpmnWorkflow",
+  one: {
+    object: objKotobaRegistry,
+    metadata: {
+      apiName: "governedWorkflows",
+      displayName: "governedWorkflows",
+      pluralDisplayName: "governedWorkflows",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBpmnWorkflow,
+    metadata: {
+      apiName: "validatingRegistry",
+      displayName: "validatingRegistry",
+      pluralDisplayName: "validatingRegistry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiRobotOpsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiRobotOpsGovernedRecords",
+      displayName: "itonamiRobotOpsGovernedRecords",
+      pluralDisplayName: "itonamiRobotOpsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRobotUnit,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiRobotOpsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiRobotOpsDomainItems",
+      displayName: "itonamiRobotOpsDomainItems",
+      pluralDisplayName: "itonamiRobotOpsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRobotUnit,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCommissionRobotUnit = defineCreateObjectAction({
   objectType: objRobotUnit,
   apiName: "commission-robot-unit",
   displayName: "Commission Robot Unit",
-  description: "Registers a new robot unit into the ontology, setting its operational status and commissioning timestamp.",
+  description: "Commission a new robot unit, setting its initial egress posture and firmware baseline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    unitModel: reqStr(),
-    serialNumber: reqStr(),
-    deploymentZone: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionStartControlSession = defineCreateObjectAction({
-  objectType: objControlSession,
-  apiName: "start-control-session",
-  displayName: "Start Control Session",
-  description: "Initiates a new control session for a robot unit, binding it to an operator and BPMN workflow.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    operatorId: reqStr(),
-    sessionState: reqStr(),
-    startedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployMcpComponent = defineCreateObjectAction({
-  objectType: objMcpComponent,
-  apiName: "deploy-mcp-component",
-  displayName: "Deploy MCP Component",
-  description: "Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    componentName: reqStr(),
-    kotobaVersion: reqStr(),
-    wasmTarget: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateKotobaRegistry = defineCreateObjectAction({
-  objectType: objKotobaRegistry,
-  apiName: "validate-kotoba-registry",
-  displayName: "Validate Kotoba Registry",
-  description: "Runs validation checks on a Kotoba S-form registry entry and updates its validation status.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    registryKey: reqStr(),
-    specVersion: reqStr(),
-    testCoveragePercent: reqDbl(),
+    unitDesignation: reqStr(),
+    commissionedAt: reqTs(),
+    batteryLevelPercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +467,51 @@ export const actionActivateBpmnWorkflow = defineCreateObjectAction({
   objectType: objBpmnWorkflow,
   apiName: "activate-bpmn-workflow",
   displayName: "Activate BPMN Workflow",
-  description: "Activates a BPMN workflow definition to govern robot control sequences.",
+  description: "Activate a BPMN workflow after validation digest verification, transitioning it to active state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workflowName: reqStr(),
-    workflowVersion: reqStr(),
-    taskCount: reqInt(),
+    activatedAt: reqTs(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployMcpComponent = defineCreateObjectAction({
+  objectType: objMcpComponent,
+  apiName: "deploy-mcp-component",
+  displayName: "Deploy MCP Component",
+  description: "Deploy an MCP component to a target robot unit, bundling Kotoba S-form modules.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    componentName: reqStr(),
+    deployedAt: reqTs(),
+    isDeployed: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionStartControlSession = defineCreateObjectAction({
+  objectType: objControlSession,
+  apiName: "start-control-session",
+  displayName: "Start Control Session",
+  description: "Initiate a new control session binding an operator to a robot unit for real-time command execution.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sessionLabel: reqStr(),
+    startedAt: reqTs(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +524,32 @@ export const actionPauseTelemetryStream = defineCreateObjectAction({
   objectType: objTelemetryStream,
   apiName: "pause-telemetry-stream",
   displayName: "Pause Telemetry Stream",
-  description: "Pauses an active telemetry stream, halting data emission from the robot unit.",
+  description: "Pause an active telemetry stream to reduce data load or for diagnostic investigation.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    streamType: reqStr(),
-    samplingRateHz: reqInt(),
-    lastEmittedAt: reqTs(),
+    streamName: reqStr(),
+    startedAt: reqTs(),
+    isPaused: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotobaRegistry = defineCreateObjectAction({
+  objectType: objKotobaRegistry,
+  apiName: "validate-kotoba-registry",
+  displayName: "Validate Kotoba Registry",
+  description: "Run validation against the Kotoba S-form registry, computing the validation digest for admission control.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    registryName: reqStr(),
+    validatedAt: reqTs(),
+    isValidated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

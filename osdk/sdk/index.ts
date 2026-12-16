@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BpmnWorkflow,
   ControlSession,
+  RepositoryAnchor,
   KotobaRegistry,
   McpComponent,
+  SekaiShushuDomain,
   RobotUnit,
   TelemetryStream,
 } from './ontology/objects.js';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployMcpComponent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     componentName: {
       displayName: 'ComponentName';
       multiplicity: false;
@@ -26,7 +32,7 @@ export namespace deployMcpComponent {
     deployedAt: {
       displayName: 'DeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -56,13 +62,31 @@ export namespace deployMcpComponent {
     isDeployed: {
       displayName: 'IsDeployed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    kotobaVersion: {
-      displayName: 'KotobaVersion';
+    kotobaModuleCount: {
+      displayName: 'KotobaModuleCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    packageVersion: {
+      displayName: 'PackageVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,23 +101,19 @@ export namespace deployMcpComponent {
       nullable: false;
       type: 'string';
     };
-    wasmTarget: {
-      displayName: 'WasmTarget';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment.
+   * Deploy an MCP component to a target robot unit, bundling Kotoba S-form modules.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly componentName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,21 +123,25 @@ export namespace deployMcpComponent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly kotobaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly kotobaModuleCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly packageVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmTarget: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment.
+     * Deploy an MCP component to a target robot unit, bundling Kotoba S-form modules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployMcpComponent.Params,
@@ -132,29 +156,32 @@ export namespace deployMcpComponent {
 }
 
 /**
- * Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment.
+ * Deploy an MCP component to a target robot unit, bundling Kotoba S-form modules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} componentName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
- * @param {ActionParam.PrimitiveType<"string">} kotobaVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
+ * @param {ActionParam.PrimitiveType<"integer">} [kotobaModuleCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [packageVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmTarget
  */
 export interface deployMcpComponent extends ActionDefinition<deployMcpComponent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployMcpComponent';
-    description: 'Deploys a WASM-compiled MCP component into the robot-mcp-component appview environment.';
+    description: 'Deploy an MCP component to a target robot unit, bundling Kotoba S-form modules.';
     displayName: 'Deploy MCP Component';
     modifiedEntities: {
       McpComponent: {

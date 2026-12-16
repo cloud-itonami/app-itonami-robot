@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pauseTelemetryStream {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dataPointCount: {
+      displayName: 'DataPointCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,32 +53,38 @@ export namespace pauseTelemetryStream {
       nullable: false;
       type: 'string';
     };
-    isStreaming: {
-      displayName: 'IsStreaming';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastEmittedAt: {
-      displayName: 'LastEmittedAt';
+    isPaused: {
+      displayName: 'IsPaused';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    payloadSizeBytes: {
-      displayName: 'PayloadSizeBytes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     samplingRateHz: {
       displayName: 'SamplingRateHz';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'double';
     };
-    streamType: {
-      displayName: 'StreamType';
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    streamName: {
+      displayName: 'StreamName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,14 @@ export namespace pauseTelemetryStream {
   };
 
   /**
-   * Pauses an active telemetry stream, halting data emission from the robot unit.
+   * Pause an active telemetry stream to reduce data load or for diagnostic investigation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dataPointCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +121,17 @@ export namespace pauseTelemetryStream {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isStreaming?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPaused: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastEmittedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly payloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly samplingRateHz: ActionParam.PrimitiveType<'integer'>;
+    readonly samplingRateHz?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly streamType: ActionParam.PrimitiveType<'string'>;
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly streamName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace pauseTelemetryStream {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Pauses an active telemetry stream, halting data emission from the robot unit.
+     * Pause an active telemetry stream to reduce data load or for diagnostic investigation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pauseTelemetryStream.Params,
@@ -132,29 +156,32 @@ export namespace pauseTelemetryStream {
 }
 
 /**
- * Pauses an active telemetry stream, halting data emission from the robot unit.
+ * Pause an active telemetry stream to reduce data load or for diagnostic investigation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [dataPointCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isStreaming]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastEmittedAt
- * @param {ActionParam.PrimitiveType<"integer">} [payloadSizeBytes]
- * @param {ActionParam.PrimitiveType<"integer">} samplingRateHz
- * @param {ActionParam.PrimitiveType<"string">} streamType
+ * @param {ActionParam.PrimitiveType<"boolean">} isPaused
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [samplingRateHz]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"string">} streamName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface pauseTelemetryStream extends ActionDefinition<pauseTelemetryStream.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pauseTelemetryStream';
-    description: 'Pauses an active telemetry stream, halting data emission from the robot unit.';
+    description: 'Pause an active telemetry stream to reduce data load or for diagnostic investigation.';
     displayName: 'Pause Telemetry Stream';
     modifiedEntities: {
       TelemetryStream: {

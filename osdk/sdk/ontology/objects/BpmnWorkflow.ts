@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ControlSession } from './ControlSession.js';
 import type { RobotUnit } from './RobotUnit.js';
+import type { ControlSession } from './ControlSession.js';
+import type { KotobaRegistry } from './KotobaRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,39 @@ import type {
 
 export namespace BpmnWorkflow {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastModifiedAt'
-    | 'taskCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workflowName'
-    | 'workflowVersion';
+    | 'workflowName';
 
   export interface Links {
-    readonly controlSession: $SingleLinkAccessor<ControlSession>;
-    readonly drivenRobotUnits: RobotUnit.ObjectSet;
+    readonly activeSessions: ControlSession.ObjectSet;
+    readonly operatingUnit: $SingleLinkAccessor<RobotUnit>;
+    readonly validatingRegistry: $SingleLinkAccessor<KotobaRegistry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +91,15 @@ export namespace BpmnWorkflow {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly taskCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +118,6 @@ export namespace BpmnWorkflow {
      *   display name: 'WorkflowName'
      */
     readonly workflowName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowVersion'
-     */
-    readonly workflowVersion: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +148,7 @@ export interface BpmnWorkflow extends $ObjectTypeDefinition {
     strictProps: BpmnWorkflow.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BpmnWorkflow';
-    description: 'A Business Process Model and Notation workflow definition governing robot control sequences.';
+    description: 'A BPMN-defined control workflow that orchestrates robot behaviour sequences.';
     displayName: 'BPMN Workflow';
     icon: {
       type: 'blueprint';
@@ -148,19 +157,32 @@ export interface BpmnWorkflow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      controlSession: $ObjectMetadata.Link<ControlSession, false>;
-      drivenRobotUnits: $ObjectMetadata.Link<RobotUnit, true>;
+      activeSessions: $ObjectMetadata.Link<ControlSession, true>;
+      operatingUnit: $ObjectMetadata.Link<RobotUnit, false>;
+      validatingRegistry: $ObjectMetadata.Link<KotobaRegistry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +222,15 @@ export interface BpmnWorkflow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      taskCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +249,6 @@ export interface BpmnWorkflow extends $ObjectTypeDefinition {
        *   display name: 'WorkflowName'
        */
       workflowName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowVersion'
-       */
-      workflowVersion: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.BpmnWorkflow';
     status: 'ACTIVE';

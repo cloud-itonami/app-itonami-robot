@@ -17,30 +17,45 @@ import type {
 
 export namespace TelemetryStream {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dataPointCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isStreaming'
-    | 'lastEmittedAt'
-    | 'payloadSizeBytes'
+    | 'isPaused'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'samplingRateHz'
-    | 'streamType'
+    | 'startedAt'
+    | 'streamName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly robotUnit: $SingleLinkAccessor<RobotUnit>;
+    readonly sourceUnit: $SingleLinkAccessor<RobotUnit>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DataPointCount'
+     */
+    readonly dataPointCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +83,39 @@ export namespace TelemetryStream {
     /**
      *   property status: active
      *
-     *   display name: 'IsStreaming'
+     *   display name: 'IsPaused'
      */
-    readonly isStreaming: $PropType['boolean'] | undefined;
+    readonly isPaused: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEmittedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastEmittedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSizeBytes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SamplingRateHz'
      */
-    readonly samplingRateHz: $PropType['integer'] | undefined;
+    readonly samplingRateHz: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StreamType'
+     *   display name: 'StartedAt'
      */
-    readonly streamType: $PropType['string'] | undefined;
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StreamName'
+     */
+    readonly streamName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TelemetryStream extends $ObjectTypeDefinition {
     strictProps: TelemetryStream.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TelemetryStream';
-    description: 'A real-time or batched telemetry data stream emitted by a robot unit.';
+    description: 'A real-time telemetry data stream emitted by a robot unit for monitoring and diagnostics.';
     displayName: 'Telemetry Stream';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface TelemetryStream extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      robotUnit: $ObjectMetadata.Link<RobotUnit, false>;
+      sourceUnit: $ObjectMetadata.Link<RobotUnit, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface TelemetryStream extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DataPointCount'
+       */
+      dataPointCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +224,39 @@ export interface TelemetryStream extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStreaming'
+       *   display name: 'IsPaused'
        */
-      isStreaming: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPaused: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEmittedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastEmittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSizeBytes'
+       *   display name: 'RepositoryAnchorId'
        */
-      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SamplingRateHz'
        */
-      samplingRateHz: $PropertyDef<'integer', 'nullable', 'single'>;
+      samplingRateHz: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StreamType'
+       *   display name: 'StartedAt'
        */
-      streamType: $PropertyDef<'string', 'nullable', 'single'>;
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StreamName'
+       */
+      streamName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
